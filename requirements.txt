@@ -1,0 +1,5 @@
+# Jadro agenta (letenky, hotely) potrebuje iba štandardnú knižnicu Pythonu 3.10+.
+# Prieskum hotelov s webovým vyhľadávaním (config.json → research), kľúč ANTHROPIC_API_KEY:
+anthropic>=1.1
+# Voliteľné: Google Flights pre "watchlist" diaľkových trás (config.json → sources.google_flights.enabled)
+fast-flights>=2.2

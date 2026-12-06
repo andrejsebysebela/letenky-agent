@@ -1,0 +1,224 @@
+{
+  "origin_groups": [
+    {
+      "name": "Bratislava",
+      "airports": [
+        "BTS"
+      ]
+    },
+    {
+      "name": "Viedeň",
+      "airports": [
+        "VIE"
+      ]
+    },
+    {
+      "name": "Česko",
+      "airports": [
+        "PRG",
+        "BRQ",
+        "OSR"
+      ]
+    }
+  ],
+  "destinations": {
+    "_comment": "Kam chceš letieť: ISO kódy krajín (napr. PT, ES, TH). Prázdne = celý svet. mode: only = len tieto krajiny, prefer = uprednostniť ich",
+    "countries": [],
+    "mode": "only"
+  },
+  "currency": "EUR",
+  "search": {
+    "months_ahead": 6,
+    "min_days_ahead": 3,
+    "trip_types": [
+      "return"
+    ],
+    "return_nights_min": 2,
+    "return_nights_max": 14,
+    "max_stops": 2
+  },
+  "sources": {
+    "ryanair": {
+      "enabled": true
+    },
+    "wizzair": {
+      "enabled": true,
+      "max_routes_per_origin": 40
+    },
+    "travelpayouts": {
+      "enabled": true,
+      "note": "Token v GitHub Secrets ako TRAVELPAYOUTS_TOKEN"
+    },
+    "google_flights": {
+      "enabled": false,
+      "watchlist": [
+        {
+          "from": "VIE",
+          "to": "BKK",
+          "nights": 14
+        },
+        {
+          "from": "VIE",
+          "to": "JFK",
+          "nights": 7
+        },
+        {
+          "from": "BUD",
+          "to": "DXB",
+          "nights": 5
+        }
+      ],
+      "dates_per_route": 4
+    },
+    "rss": {
+      "enabled": true,
+      "feeds": [
+        "https://www.secretflying.com/feed/",
+        "https://www.fly4free.com/feed/",
+        "https://www.reddit.com/r/TravelDeals/.rss",
+        "https://www.travelfree.info/feed/"
+      ],
+      "keywords": [
+        "Vienna",
+        "Wien",
+        "Bratislava",
+        "Budapest",
+        "Prague",
+        "Praha",
+        "Krakow",
+        "Kraków",
+        "Kosice",
+        "Košice",
+        "Viedeň",
+        "Budapešť",
+        "Katowice",
+        "Europe"
+      ]
+    }
+  },
+  "positioning": {
+    "enabled": true,
+    "hubs": [
+      "BGY",
+      "MXP",
+      "FCO",
+      "STN",
+      "BER",
+      "WAW",
+      "CRL",
+      "BCN"
+    ],
+    "min_layover_hours": 5
+  },
+  "thresholds": {
+    "_comment": "Max. cena v EUR, pod ktorou je to 'zaujímavá ponuka' (oneway / return).",
+    "EU": {
+      "oneway": 20,
+      "return": 45
+    },
+    "AF": {
+      "oneway": 120,
+      "return": 220
+    },
+    "AS": {
+      "oneway": 250,
+      "return": 420
+    },
+    "NA": {
+      "oneway": 220,
+      "return": 380
+    },
+    "SA": {
+      "oneway": 380,
+      "return": 600
+    },
+    "OC": {
+      "oneway": 500,
+      "return": 850
+    }
+  },
+  "deal_rules": {
+    "drop_vs_median_pct": 35,
+    "min_history_samples": 4,
+    "max_eur_per_100km": 1.6,
+    "min_score_to_notify": 70,
+    "drop_vs_last_pct": 20
+  },
+  "notifications": {
+    "ntfy": {
+      "enabled": true,
+      "server": "https://ntfy.sh",
+      "topic_env": "NTFY_TOPIC"
+    },
+    "telegram": {
+      "enabled": true,
+      "token_env": "TELEGRAM_BOT_TOKEN",
+      "chat_id_env": "TELEGRAM_CHAT_ID"
+    },
+    "max_per_run": 8,
+    "renotify_after_days": 5,
+    "renotify_if_cheaper_pct": 10,
+    "quiet_hours": {
+      "from": 23,
+      "to": 7,
+      "tz_offset_hours": 1
+    },
+    "site_url": ""
+  },
+  "booking_windows": {
+    "_comment": "Ideálne okno nákupu: koľko dní pred odletom (od, do)",
+    "EU": [
+      21,
+      90
+    ],
+    "AF": [
+      45,
+      150
+    ],
+    "AS": [
+      60,
+      200
+    ],
+    "NA": [
+      60,
+      200
+    ],
+    "SA": [
+      75,
+      240
+    ],
+    "OC": [
+      90,
+      270
+    ]
+  },
+  "hotels": {
+    "enabled": true,
+    "_comment": "Google Hotels cez SerpApi (kľúč SERPAPI_KEY, 250 vyhľadávaní/mesiac zadarmo)",
+    "travelers": 2,
+    "min_rating": 4.2,
+    "min_reviews": 150,
+    "nights_min": 1,
+    "nights_max": 21,
+    "max_searches_per_run": 3,
+    "daily_search_budget": 8,
+    "cache_hours": 24,
+    "max_per_night": {
+      "EU": 75,
+      "AF": 60,
+      "AS": 55,
+      "NA": 120,
+      "SA": 65,
+      "OC": 120
+    }
+  },
+  "research": {
+    "enabled": true,
+    "_comment": "Prieskum recenzií cez Claude API s webovým vyhľadávaním (kľúč ANTHROPIC_API_KEY)",
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "max_per_run": 3,
+    "max_web_searches": 4,
+    "cache_days": 14
+  }
+}

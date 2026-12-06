@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letenkový strážca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel, cinematic like the reference landing pages, but a working tool underneath
+   IDEA a dawn departure: night lake turning to morning light, a contrail crossing the sky
+   PICTURE full-bleed illustrated mountain lake at dawn with a plane drawing its contrail; departure airports on a side rail
+   COLOUR night lake #0b1a1e, spruce #143331, glacier teal #5fd4c4, dawn #f3c58f, snow #eef4f2, coral #ff7a5c for price drops
+   TYPE Archivo expanded 800 uppercase for headlines (as in the references), Archivo normal width for text
+   LAYOUT hero scene → top deal cards → ranking list → booking-window band → deal news → settings → footer; phone stacks everything */
+:root{color-scheme:dark;--bg:#0b1a1e;--bg2:#10252a;--sp:#143331;--ink:#eef4f2;--mute:#9db5b3;--line:#24413f;--teal:#5fd4c4;--dawn:#f3c58f;--coral:#ff7a5c;--good:#7fe3a1}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.02;margin:0}
+h2{font-size:clamp(30px,4.4vw,52px)}
+h3{font-size:20px}
+a{color:var(--teal)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
+.in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.sec{padding:clamp(48px,7vw,96px) 0}
+.lead{color:var(--mute);max-width:62ch;margin:12px 0 0}
+[hidden]{display:none!important}
+.nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .3s}
+.nav.solid{background:rgba(11,26,30,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-stretch:125%;white-space:nowrap}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.links a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:99px;font-size:15px;white-space:nowrap}
+.links a:hover{background:rgba(255,255,255,.08)}
+.upd{font-size:13px;color:var(--mute);white-space:nowrap}
+.hero{position:relative;min-height:min(100svh,940px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero .in{width:100%;padding-top:110px;padding-bottom:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end}
+.hero h1{font-size:clamp(42px,6.6vw,104px);overflow-wrap:anywhere;line-height:.92;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.hero h1 span{display:block}
+.hero p{font-size:clamp(17px,1.6vw,20px);max-width:46ch;margin:18px 0 0;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.rail{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin-bottom:6px}
+.rail button{display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:center;text-align:right;background:rgba(11,26,30,.45);border:1px solid rgba(238,244,242,.22);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:48px;backdrop-filter:blur(6px)}
+.rail b{font-stretch:125%;font-size:15px;grid-column:1}
+.rail small{grid-column:1;color:var(--mute);font-size:13px}
+.rail i{grid-column:2;grid-row:1/3;font-style:normal;font-weight:800;font-stretch:125%;font-size:20px;color:var(--dawn);white-space:nowrap}
+.rail button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rail button[aria-pressed=true] small{color:#3c5552}
+.rail button[aria-pressed=true] i{color:#a04a17}
+.rail .add{grid-template-columns:1fr;text-align:center;color:var(--teal);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid rgba(238,244,242,.25);margin-top:34px;padding-top:18px;grid-column:1/-1}
+.stats div{font-size:15px;color:#c4d5d3}
+.stats strong{display:block;color:var(--ink);font-size:clamp(22px,2.4vw,30px);font-stretch:125%;font-weight:800;line-height:1.1;margin-bottom:2px}
+.stats a{color:var(--dawn);font-size:14px}
+.conts{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:8px 14px;min-height:42px;cursor:pointer;white-space:nowrap;font-size:15px}
+.chip em{font-style:normal;color:var(--dawn);margin-left:6px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#062a26}
+.chip[aria-pressed=true] em{color:#062a26}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:30px}
+.card{position:relative;border-radius:16px;background:var(--sp);display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;aspect-ratio:3/4.3}
+.card .ph{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;border-radius:16px}
+.card .sh{position:absolute;inset:0;z-index:-1;border-radius:16px;background:linear-gradient(180deg,rgba(5,15,17,0) 30%,rgba(5,15,17,.9) 80%)}
+.card .bd{padding:18px}
+.card h3{font-size:24px}
+.card .ct{color:#c4d5d3;font-size:14px;margin:2px 0 10px}
+.card .pr{font-stretch:125%;font-weight:800;font-size:34px;line-height:1;white-space:nowrap}
+.card .dt{font-size:14px;color:#c4d5d3;margin-top:4px}
+.badge{position:absolute;top:14px;left:14px;right:14px;display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap;background:rgba(11,26,30,.75);color:var(--ink)}
+.pill.buy{background:var(--good);color:#05331a}
+.pill.soon{background:var(--dawn);color:#3a2205}
+.pill.wait{background:#c9d6ff;color:#14214d}
+.pill.watch{background:rgba(238,244,242,.18);color:var(--ink)}
+.pill.down{background:var(--coral);color:#3a0d02}
+.pill.up{background:rgba(11,26,30,.75);color:#c4d5d3}
+.card .row{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-top:12px}
+.empty{color:var(--mute);padding:30px 0;font-size:17px;list-style:none}
+.buy{position:relative}
+.buy summary{list-style:none;cursor:pointer;background:var(--teal);color:#062a26;font-weight:700;border-radius:99px;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.buy summary::-webkit-details-marker{display:none}
+.buy[open] summary{background:var(--ink)}
+.menu{position:absolute;right:0;bottom:calc(100% + 8px);z-index:10;background:#f6faf9;color:#0b1a1e;border-radius:12px;padding:6px;min-width:210px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.menu.dn{bottom:auto;top:calc(100% + 8px)}
+.menu a{display:block;color:#0b1a1e;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600}
+.menu a:hover{background:#dff3ef}
+.menu small{display:block;font-weight:400;color:#4d6260;font-size:13px}
+.rk{background:var(--bg2)}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px;align-items:center}
+select,input[type=number],input[type=text],input[type=password],input[type=month]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:44px minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1.1fr) auto auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.no{font-stretch:125%;font-weight:800;font-size:22px;color:var(--mute)}
+.ds b{font-stretch:125%;font-weight:800;text-transform:uppercase;font-size:19px;display:block;line-height:1.15}
+.ds span,.wh span{color:var(--mute);font-size:14px}
+.wh{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ad .pill{margin-bottom:4px}
+.ad div{font-size:13px;color:var(--mute);line-height:1.35}
+.pc{text-align:right;white-space:nowrap}
+.pc b{font-stretch:125%;font-weight:800;font-size:28px;display:block;line-height:1}
+.pc span{font-size:13px}
+.dn-c{color:var(--coral)}
+.up-c{color:var(--mute)}
+.act{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.more{background:none;border:0;color:var(--teal);cursor:pointer;padding:6px 0;font-size:14px;min-height:32px}
+.det{grid-column:1/-1;background:var(--bg);border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;font-size:15px}
+.det h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600}
+.spark{width:100%;height:80px;display:block}
+.alts{display:flex;flex-wrap:wrap;gap:6px}
+.alts a{border:1px solid var(--line);border-radius:8px;padding:5px 9px;text-decoration:none;color:var(--ink);white-space:nowrap;font-size:14px}
+.blinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.blinks a{background:var(--sp);color:var(--ink);text-decoration:none;border-radius:99px;padding:7px 12px;font-size:14px;white-space:nowrap}
+.stay{display:inline-flex;align-items:center;gap:12px;margin-top:20px;background:rgba(11,26,30,.55);border:1px solid rgba(238,244,242,.25);border-radius:99px;padding:8px 18px 8px 8px;cursor:pointer;backdrop-filter:blur(6px);min-height:48px}
+.stay input{appearance:none;width:46px;height:26px;border-radius:99px;background:rgba(238,244,242,.25);position:relative;margin:0;cursor:pointer;flex:none}
+.stay input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:left .2s}
+.stay input:checked{background:var(--teal)}
+.stay input:checked::after{left:23px;background:#062a26}
+.stay b{font-weight:700}
+.stay small{color:#c4d5d3;font-size:14px}
+.hl{display:block;font-size:13px;color:var(--dawn);margin-top:2px}
+.card .hl{font-size:14px;margin-top:6px}
+.hots{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.hot{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg2);display:flex;flex-direction:column;gap:6px}
+.hot.best{border-color:var(--teal)}
+.hot .lb{font-size:13px;color:var(--teal);font-weight:600}
+.hot h5{margin:0;font-size:17px;font-weight:700;line-height:1.25}
+.hot .rt{font-size:14px;color:var(--mute)}
+.hot .rt b{color:var(--dawn)}
+.hot .hp{font-stretch:125%;font-weight:800;font-size:22px;white-space:nowrap}
+.hot .hp small{font-size:13px;font-weight:400;font-stretch:100%;color:var(--mute)}
+.rs{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+.rs h6{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.rs ul{margin:4px 0;padding-left:18px}
+.rs li{margin:2px 0}
+.rs .pro li::marker{content:"+ ";color:var(--good)}
+.rs .con li::marker{content:"– ";color:var(--coral)}
+.rs .flag{color:var(--coral)}
+.rs p{margin:4px 0}
+.rs .src{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}
+.pkg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;font-size:15px}
+.pkg b{font-stretch:125%;font-weight:800;font-size:24px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--bg)}
+.seg button{border:0;background:none;border-radius:99px;padding:7px 14px;min-height:38px;cursor:pointer;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.ctry{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:4px 6px;background:var(--bg);min-height:44px}
+.ctry input{border:0!important;min-height:34px!important;padding:4px 6px!important;width:170px;background:none!important}
+.ctry input:focus-visible{outline:none}
+.ctry:focus-within{outline:3px solid var(--dawn);outline-offset:2px}
+.cc{display:inline-flex;align-items:center;gap:2px;background:var(--sp);border-radius:99px;padding:2px 2px 2px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.cc button{background:none;border:0;cursor:pointer;color:var(--mute);min-width:30px;min-height:30px;border-radius:99px}
+.cc button:hover{color:var(--ink);background:rgba(255,255,255,.1)}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px;color:var(--ink);cursor:pointer}
+.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--teal);flex:none}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.pager{display:flex;gap:12px;align-items:center;margin-top:18px;color:var(--mute);font-size:14px}
+.btn{background:var(--teal);color:#062a26;border:0;border-radius:99px;padding:11px 20px;min-height:44px;font-weight:700;cursor:pointer}
+.btn.o{background:none;border:1px solid var(--ink);color:var(--ink)}
+.dbar{position:sticky;top:0;z-index:60;background:#f3c58f;color:#1a1208;text-align:center;font-size:15px;font-weight:600;padding:9px 16px;line-height:1.35}
+.dbar small{font-weight:400;display:block}
+.it .ds .fake,.fake{display:inline-block;max-width:100%;white-space:normal;text-align:center;line-height:1.25;background:#f3c58f;color:#1a1208;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;letter-spacing:.02em;margin-top:4px}
+.demo{background:rgba(243,197,143,.12);border:1px solid rgba(243,197,143,.4);border-radius:10px;padding:10px 14px;font-size:15px;margin-top:16px}
+.when{position:relative;overflow:hidden;isolation:isolate}
+.when>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px;align-items:start}
+.tl{background:rgba(11,26,30,.72);border:1px solid var(--line);border-radius:16px;padding:20px;backdrop-filter:blur(6px)}
+.tlr{display:grid;grid-template-columns:130px minmax(0,1fr) 88px;gap:12px;align-items:center;margin:12px 0}
+.track{position:relative;height:14px;background:rgba(238,244,242,.08);border-radius:7px}
+.track i{position:absolute;top:0;bottom:0;background:var(--teal);border-radius:7px}
+.track u{position:absolute;top:-4px;width:3px;height:22px;background:var(--dawn);border-radius:2px}
+.tlr span{font-size:14px}
+.tlr em{font-style:normal;color:var(--mute);font-size:13px;text-align:right;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:4px 100px 0 142px}
+.legend{display:grid;gap:12px;margin-top:22px}
+.legend div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;font-size:15px;align-items:start}
+.news{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.news li{padding:14px 0;border-bottom:1px solid var(--line)}
+.news a{color:var(--ink);font-weight:600;text-decoration:none}
+.news a:hover{color:var(--teal)}
+.news span{display:block;color:var(--mute);font-size:13px}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 32px;margin-top:36px}
+.tips h3{font-size:17px;margin-bottom:6px;color:var(--dawn)}
+.tips p{margin:0;color:var(--mute);font-size:15px}
+.set{background:var(--bg2)}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:28px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.grp{border-bottom:1px solid var(--line);padding:12px 0}
+.ghead{display:flex;gap:8px;align-items:center}
+.ghead input{flex:1}
+.aps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.ap{display:inline-flex;align-items:center;gap:2px;background:var(--sp);border-radius:99px;padding:2px 2px 2px 12px;font-weight:700;font-size:14px}
+.ap button,.x-btn{background:none;border:0;cursor:pointer;color:var(--mute);min-width:34px;min-height:34px;border-radius:99px}
+.ap button:hover,.x-btn:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.aps input{width:96px;min-height:38px;padding:5px 10px;text-transform:uppercase}
+.th{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.th input{width:100%}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.msg{min-height:1.5em;font-size:15px;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.it{grid-template-columns:36px minmax(0,1.5fr) minmax(0,1fr) auto}.it .ad{grid-column:2/4;grid-row:2}.it .pc{grid-column:4;grid-row:1}.it .act{grid-column:4;grid-row:2}.no{grid-row:1/3}.tips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.wgrid,.sgrid{grid-template-columns:1fr}.news{grid-template-columns:1fr}.upd{display:none}}
+@media(max-width:640px){.hero .in{grid-template-columns:1fr}.rail{flex-direction:row;overflow-x:auto;margin:0 -16px;padding:0 16px 4px}.rail button{flex:none;text-align:left}.stats{grid-template-columns:1fr;gap:12px;margin-top:10px}.links{display:none}.cards{grid-template-columns:1fr;gap:12px}.card{aspect-ratio:auto;min-height:340px}.card .bd{padding:16px}.card h3{font-size:22px}.card .pr{font-size:30px}.it{grid-template-columns:28px minmax(0,1fr) auto;gap:6px 10px}.it .wh{grid-column:2;grid-row:2;white-space:normal}.it .ad{grid-column:2/4;grid-row:3}.it .pc{grid-column:3;grid-row:1}.it .act{grid-column:3;grid-row:2}.det{grid-template-columns:1fr}.tips{grid-template-columns:1fr}.tlr{grid-template-columns:84px minmax(0,1fr) 64px;gap:8px}.axis{margin:4px 72px 0 92px}.legend div{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#plane{display:none}}
+</style>
+</head>
+<body>
+<div class="dbar" id="dbar" hidden>UKÁŽKA: ceny na tejto stránke sú vymyslené, nie skutočné.<small>Skutočné ceny sa ukážu, až agent pobeží na GitHube. Kým tam nebeží, tieto čísla nekupuj.</small></div>
+<header class="nav" id="nav"><div class="in">
+ <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#5fd4c4" stroke-width="2"/><path d="M6 18l20-7-6 13-4-5z" fill="#f3c58f"/></svg>Letenkový strážca</a>
+ <nav class="links"><a class="k" href="#ponuky">Ponuky</a><a class="k" href="#rebricek">Rebríček</a><a href="#kedy">Kedy kúpiť</a><a href="#akcie">Akcie</a><a class="k" href="#nastavenia">Nastavenia</a></nav>
+ <span class="upd" id="upd"></span>
+</div></header>
+
+<section class="hero" id="top">
+ <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+ <div class="in">
+  <div>
+   <h1><span>Lacno preč</span><span id="hfrom">z Bratislavy</span></h1>
+   <p id="hsub">Načítavam ceny…</p>
+   <label class="stay" for="fStay"><input type="checkbox" id="fStay"><span><b>S ubytovaním</b><br><small id="stayTxt">let + výhodný hotel s dobrými recenziami</small></span></label>
+  </div>
+  <div class="rail" id="rail" role="group" aria-label="Letiská odletu"></div>
+  <div class="stats" id="stats"></div>
+ </div>
+</section>
+
+<section class="sec" id="ponuky"><div class="in">
+ <h2 id="ctitle">Najlepšie ponuky</h2>
+ <p class="lead">Agent prezerá ceny každé 3 hodiny. Tu sú štyri najvýhodnejšie destinácie z vybraných letísk.</p>
+ <div class="conts" id="conts" role="group" aria-label="Kontinent"></div>
+ <div class="demo" id="demo" hidden>Ukážkové dáta. Skutočné ceny sa zobrazia po prvom behu agenta na GitHube.</div>
+ <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="sec rk" id="rebricek"><div class="in">
+ <h2>Rebríček najlacnejších</h2>
+ <div class="flt">
+  <div class="seg" id="fTrip" role="group" aria-label="Typ letenky"><button data-t="return">Obojsmerné</button><button data-t="oneway">Jednosmerné</button><button data-t="">Všetky</button></div>
+  <div class="ctry" id="fCtry"><span id="fCtryChips" style="display:contents"></span><input id="fCtryIn" type="text" list="ctryList" placeholder="+ krajina, kam letieť" aria-label="Pridať cieľovú krajinu"></div>
+  <datalist id="ctryList"></datalist>
+  <input id="fMax" type="number" min="0" step="10" placeholder="Max. cena €" aria-label="Maximálna cena" style="width:140px">
+  <input id="fMonth" type="month" aria-label="Mesiac odletu">
+  <input id="fQ" type="text" placeholder="Mesto alebo krajina" aria-label="Hľadať" style="width:200px">
+  <button class="chip" id="fDeals" aria-pressed="false">Len výhodné</button>
+  <button class="chip" id="fDrop" aria-pressed="false">Len zlacnené</button>
+  <button class="chip" id="fStay2" aria-pressed="false">S ubytovaním</button>
+  <select id="fSort" aria-label="Zoradiť"><option value="score">Najvýhodnejšie</option><option value="price">Najlacnejšie</option><option value="drop">Najviac zlacnené</option><option value="epk">Cena za 100 km</option><option value="date">Najskorší odlet</option></select>
+ </div>
+ <ol class="list" id="list"></ol>
+ <div class="pager"><button class="btn o" id="moreBtn">Zobraziť ďalších 40</button><span id="count"></span></div>
+</div></section>
+
+<section class="sec when" id="kedy">
+ <svg id="scene2" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+ <div class="in wgrid">
+  <div>
+   <h2>Kedy kúpiť</h2>
+   <p class="lead" style="color:#c8d8d6">Pri každej letenke agent porovná cenu s jej históriou a s počtom dní do odletu. Podľa toho odporučí, čo urobiť.</p>
+   <div class="legend">
+    <div><span><span class="pill buy">Kúpiť hneď</span></span><span>Cena je na minime, výrazne pod bežnou úrovňou, alebo ide o chybnú cenu.</span></div>
+    <div><span><span class="pill soon">Kúpiť čoskoro</span></span><span>Do odletu zostáva málo času a ceny už väčšinou len rastú.</span></div>
+    <div><span><span class="pill wait">Počkať</span></span><span>Je ešte priskoro. Uvidíš dátum, odkedy sa oplatí kupovať.</span></div>
+    <div><span><span class="pill watch">Sledovať</span></span><span>Cena je nad priemerom alebo práve klesá. Agent sa ozve, keď zlacnie.</span></div>
+   </div>
+  </div>
+  <div class="tl">
+   <h3>Ideálne okno nákupu</h3>
+   <p style="margin:4px 0 8px;color:var(--mute);font-size:14px">Dni pred odletom. Žltá čiarka ukazuje, koľko dní pred odletom sú tvoje aktuálne ponuky (medián).</p>
+   <div id="tl"></div>
+   <div class="axis"><span>300 dní</span><span>150</span><span>odlet</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="akcie"><div class="in">
+ <h2>Akcie a chybné ceny</h2>
+ <p class="lead">Zo Secret Flying, Fly4free a r/TravelDeals, filtrované podľa tvojich miest. Chybné ceny miznú do pár hodín. Kupuj priamo u aerolinky a hotel rezervuj až po potvrdení letenky.</p>
+ <ul class="news" id="news"></ul>
+ <div class="tips">
+  <div><h3>Kamkoľvek</h3><p>Agent sa pýta na najlacnejší let do každej destinácie naraz a prehľadá celé mesiace, nie jeden deň.</p></div>
+  <div><h3>Okolité letiská</h3><p>Medzi Bratislavou, Viedňou a Prahou býva rozdiel aj stovky eur. Skupiny letísk prepneš hore.</p></div>
+  <div><h3>Cez prestupné letisko</h3><p>Lacný let do Milána či Londýna a diaľkový let odtiaľ. Sú to samostatné letenky, nechaj si rezervu aspoň 5 hodín.</p></div>
+  <div><h3>Utorok a streda</h3><p>Odlety uprostred týždňa bývajú lacnejšie. Pri každej ponuke nájdeš ďalšie termíny.</p></div>
+  <div><h3>Batožina</h3><p>Pri nízkonákladovkách pripočítaj 20 až 60 € za kufor a miestenku, keď porovnávaš s klasickou aerolinkou.</p></div>
+  <div><h3>Ako vyberám hotely</h3><p>Hodnotenie aspoň 4,2 z 5 a minimálne 150 recenzií. Potom porovnám cenu s ostatnými dobrými hotelmi v meste a pri najlepšom si prečítam čerstvé recenzie na webe.</p></div>
+ </div>
+</div></section>
+
+<section class="sec set" id="nastavenia"><div class="in">
+ <h2>Odkiaľ letíš</h2>
+ <p class="lead">Letiská sú v skupinách, napríklad Česko znamená Prahu, Brno a Ostravu. Pridať môžeš akékoľvek letisko na svete podľa trojpísmenového kódu IATA (napr. KTW, MUC, LTN). Kód napíš a stlač Enter.</p>
+ <div class="sgrid">
+  <div class="panel">
+   <div id="groups"></div>
+   <button class="btn o" id="addGroup" style="margin-top:12px">Pridať skupinu</button>
+   <h3 style="margin-top:26px">Hranica výhodnej ceny</h3>
+   <div class="th" style="color:var(--mute);font-size:14px"><span>Kontinent</span><span>Jednosmerne</span><span>Spiatočne</span></div>
+   <div id="thr"></div>
+   <h3 style="margin-top:26px">Kam chceš letieť</h3>
+   <p style="color:var(--mute);font-size:14px;margin:4px 0 8px">Napíš krajinu a stlač Enter. Prázdne znamená celý svet.</p>
+   <div class="ctry" id="sCtry" style="width:100%"><span id="sCtryChips" style="display:contents"></span><input id="sCtryIn" type="text" list="ctryList" placeholder="+ krajina" aria-label="Pridať sledovanú krajinu"></div>
+   <label class="opt"><input type="radio" name="dmode" value="only" id="dOnly"><span>Len tieto krajiny<small>Agent ti ukáže a pošle iba letenky do vybraných krajín.</small></span></label>
+   <label class="opt"><input type="radio" name="dmode" value="prefer" id="dPrefer"><span>Uprednostniť tieto krajiny<small>Ostatné ponuky zostanú, vybrané krajiny dostanú prednosť.</small></span></label>
+   <label class="opt"><input type="checkbox" id="sReturn"><span>Hľadať len obojsmerné letenky<small>Agent nebude sledovať jednosmerné lety.</small></span></label>
+   <label class="opt"><input type="checkbox" id="sHotels"><span>Hľadať aj ubytovanie<small>Agent ku výhodným letenkám nájde hotely a urobí prieskum recenzií.</small></span></label>
+   <h3 style="margin-top:26px">Ubytovanie</h3>
+   <div class="th"><span>Počet cestujúcich</span><input type="number" min="1" max="8" id="hTrav" aria-label="Počet cestujúcich"><span></span></div>
+   <div class="th"><span>Min. hodnotenie (z 5)</span><input type="number" min="3" max="5" step="0.1" id="hRat" aria-label="Minimálne hodnotenie"><span></span></div>
+   <div class="th"><span>Min. počet recenzií</span><input type="number" min="0" step="50" id="hRev" aria-label="Minimálny počet recenzií"><span></span></div>
+  </div>
+  <div class="panel">
+   <h3>Uložiť do agenta</h3>
+   <p style="color:var(--mute);font-size:15px;margin:8px 0 0">Agent beží na GitHube a číta súbor <code>config.json</code>. Na uloženie potrebuješ GitHub token s právami Contents a Actions (čítanie aj zápis). Token zostane len v tomto prehliadači.</p>
+   <label for="ghRepo">Repozitár</label><input id="ghRepo" type="text" placeholder="meno/letenky-agent" style="width:100%">
+   <label for="ghTok">GitHub token</label><input id="ghTok" type="password" placeholder="github_pat_…" style="width:100%">
+   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+    <button class="btn" id="saveGh">Uložiť nastavenia</button>
+    <button class="btn o" id="runGh">Spustiť agenta</button>
+    <button class="btn o" id="copyCfg">Kopírovať nastavenia</button>
+   </div>
+   <div class="msg" id="ghMsg" role="status"></div>
+  </div>
+ </div>
+</div></section>
+
+<footer><div class="in"><span>Letenkový strážca. Ceny sú orientačné, pred kúpou ich over u predajcu.</span><span id="fstats"></span></div></footer>
+
+<script id="embedded" type="application/json"></script>
+<script>
+{
+const CN={EU:"Európa",AF:"Afrika",AS:"Ázia",NA:"Severná Amerika",SA:"Južná Amerika",OC:"Oceánia","??":"Ostatné"};
+const CHUE={EU:186,AF:28,AS:345,NA:212,SA:150,OC:262,"??":200};
+const FROM={Bratislava:"z Bratislavy","Viedeň":"z Viedne","Česko":"z Česka","Budapešť":"z Budapešti","Košice":"z Košíc",Praha:"z Prahy",Krakov:"z Krakova","Poľsko":"z Poľska","Rakúsko":"z Rakúska","Maďarsko":"z Maďarska","Slovensko":"zo Slovenska",Brno:"z Brna","Mníchov":"z Mníchova","Všetky":"odkiaľkoľvek"};
+const SRC={ryanair:"Ryanair",wizzair:"Wizz Air",travelpayouts:"Aviasales",google:"Google Flights",combo:"Kombinácia"};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const url=u=>/^https?:\/\//i.test(u||"")?u:"#";
+const store={get(k,d){try{const v=localStorage.getItem("ls2_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("ls2_"+k,JSON.stringify(v))}catch(e){}}};
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fd=s=>s&&/^\d{4}-/.test(s)?pd(s).toLocaleDateString("sk-SK",{weekday:"short",day:"numeric",month:"numeric"}):(s||"");
+const eur=p=>Math.round(p).toLocaleString("sk-SK")+" €";
+const fromTxt=g=>FROM[g.name]||("z: "+g.name);
+const noci=n=>n===1?"noc":n<5?"noci":"nocí";
+
+let D,cfg,shown=40,cur=[];
+const st=Object.assign({g:0,cont:"",trip:"return",countries:[],max:"",month:"",q:"",deals:false,drop:false,stay:false,sort:"score"},store.get("f2",{}));
+
+function rnd(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
+function ridge(r,y0,amp,step,W=1600,B=900){let p=`M0 ${B} L0 ${y0}`;for(let x=0;x<=W+step;x+=step){p+=` L${x} ${(y0-amp*(.35+r()*.65)*(.6+.4*Math.sin(x/260))).toFixed(0)}`}return p+` L${W+step} ${B}Z`}
+function scene(){
+ const r=rnd(91);let stars="";for(let i=0;i<140;i++)stars+=`<circle cx="${(r()*1600).toFixed(0)}" cy="${(r()*360).toFixed(0)}" r="${(r()*1.3+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.7+.2).toFixed(2)}"/>`;
+ let pines="";for(let x=-20;x<1640;x+=14+r()*16){const h=40+r()*70,y=705+r()*30;pines+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(h*.22).toFixed(0)} ${(-h).toFixed(0)} l${(h*.22).toFixed(0)} ${h.toFixed(0)}z" fill="#06171a"/>`}
+ const m1=ridge(rnd(3),470,180,60),m2=ridge(rnd(8),570,170,45),m3=ridge(rnd(12),650,120,34);
+ $("scene").innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071417"/><stop offset=".45" stop-color="#163a40"/><stop offset=".68" stop-color="#5d7c74"/><stop offset=".8" stop-color="#f3c58f"/></linearGradient>
+ <radialGradient id="sun" cx=".68" cy=".66" r=".35"><stop offset="0" stop-color="#ffe2b3" stop-opacity=".95"/><stop offset="1" stop-color="#ffe2b3" stop-opacity="0"/></radialGradient>
+ <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b7a74"/><stop offset="1" stop-color="#071417"/></linearGradient>
+ <linearGradient id="trail" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient>
+ <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#0b1a1e" stop-opacity="0"/><stop offset="1" stop-color="#0b1a1e" stop-opacity=".96"/></linearGradient>
+ <clipPath id="snow"><rect width="1600" height="470"/></clipPath></defs>
+ <rect width="1600" height="900" fill="url(#sky)"/>${stars}<rect width="1600" height="900" fill="url(#sun)"/>
+ <path id="cpath" d="M-40 430 C 380 260, 820 190, 1240 150" fill="none" stroke="url(#trail)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1400" stroke-dashoffset="1400"><animate attributeName="stroke-dashoffset" from="1400" to="0" dur="3.2s" fill="freeze"/></path>
+ <g id="plane"><path d="M-14 -3 L14 0 L-14 3 L-9 0Z M-4 -1 L-10 -9 L-6 -9 L4 -1Z M-4 1 L-10 9 L-6 9 L4 1Z" fill="#fff"/><animateMotion dur="3.2s" fill="freeze" rotate="auto"><mpath href="#cpath"/></animateMotion></g>
+ <path d="${m1}" fill="#8aa59f" opacity=".5"/><path d="${m2}" fill="#2f5753"/><path d="${m2}" fill="#e9f1ee" opacity=".22" clip-path="url(#snow)"/>
+ <path d="${m3}" fill="#173836"/>
+ <rect y="700" width="1600" height="200" fill="url(#lake)"/>
+ <g transform="translate(0 1400) scale(1 -1)" opacity=".25"><path d="${m3}" fill="#9fc7c0"/></g>
+ <g fill="#ffe2b3" opacity=".55">${[0,1,2,3,4,5].map(i=>`<rect x="${1000+i*18-(i%2)*40}" y="${720+i*15}" width="${120-i*14}" height="2" rx="1"/>`).join("")}</g>
+ ${pines}<rect width="1600" height="900" fill="url(#fade)"/>`;
+ const r2=rnd(5);let s2="";for(let i=0;i<260;i++){const x=r2()*1600,y=r2()*640,band=Math.abs(y-(640-x*.36))<120;s2+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r2()*(band?1.6:1)+.3).toFixed(1)}" fill="#fff" opacity="${(r2()*(band?.9:.5)+.1).toFixed(2)}"/>`}
+ $("scene2").innerHTML=`<defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050d10"/><stop offset=".7" stop-color="#12303a"/><stop offset="1" stop-color="#2a4f5a"/></linearGradient><linearGradient id="mw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5fd4c4" stop-opacity="0"/><stop offset=".5" stop-color="#b7a6ff" stop-opacity=".22"/><stop offset="1" stop-color="#f3c58f" stop-opacity="0"/></linearGradient></defs>
+ <rect width="1600" height="900" fill="url(#n)"/><path d="M0 720 L1600 90 L1600 320 L0 920Z" fill="url(#mw)"/>${s2}
+ <path d="${ridge(rnd(21),790,170,40)}" fill="#0a1f24"/><path d="${ridge(rnd(33),860,110,28)}" fill="#06141a"/><rect width="1600" height="900" fill="#0b1a1e" opacity=".35"/>`;
+}
+function cardArt(o,k){
+ const r=rnd([...o.dest_city].reduce((a,c)=>(a*31+c.charCodeAt(0))%99991,7)+3),h=CHUE[o.continent]??200;
+ const sun=40+r()*50,sx=60+r()*180;
+ return `<svg class="ph" viewBox="0 0 300 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="cg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h} 45% 20%)"/><stop offset=".75" stop-color="hsl(${(h+30)%360} 55% 60%)"/></linearGradient></defs><rect width="300" height="430" fill="url(#cg${k})"/><circle cx="${sx.toFixed(0)}" cy="${(170+r()*40).toFixed(0)}" r="${sun.toFixed(0)}" fill="hsl(${(h+50)%360} 90% 82%)" opacity=".85"/><path d="${ridge(r,300,90,30,300,430)}" fill="hsl(${h} 35% 30%)"/><path d="${ridge(r,350,60,22,300,430)}" fill="hsl(${h} 40% 15%)"/></svg>`;
+}
+
+const group=()=>st.g==="all"?{name:"Všetky",airports:D.origins.map(o=>o.code)}:(D.groups[st.g]||D.groups[0]);
+const inGroup=o=>group().airports.includes(o.origin);
+const base=()=>D.offers.filter(o=>inGroup(o)&&(!st.stay||o.package));
+let DN=null;try{DN=new Intl.DisplayNames(["sk"],{type:"region"})}catch(e){}
+const cName=c=>{try{return(DN&&DN.of(c))||c}catch(e){return c}};
+const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const POP=["PT","ES","IT","GR","FR","GB","IE","HR","MT","CY","TR","EG","MA","TN","AE","TH","VN","ID","LK","MV","JP","US","MX","DO","CU","BR","AR","ZA","TZ","KE","AU","NZ","IS","NO","SE","DK","NL","BE","DE","AT","CH","PL","HU","CZ","GE","IL","JO","OM","QA","SG","MY","PH","CN","KR","IN","CA","CO","PE","CL","CR"];
+function codeFrom(t){t=(t||"").trim();if(!t)return null;if(/^[A-Za-z]{2}$/.test(t))return t.toUpperCase();const n=norm(t);for(const c of allCodes()){if(norm(cName(c))===n)return c}for(const c of allCodes()){if(norm(cName(c)).startsWith(n))return c}return null}
+let _codes=null;const allCodes=()=>_codes||(_codes=[...new Set([...(D.offers||[]).map(o=>o.country).filter(Boolean),...POP])].sort((a,b)=>cName(a).localeCompare(cName(b),"sk")));
+const chipsHtml=(arr,key)=>arr.map(c=>`<span class="cc">${esc(cName(c))}<button data-${key}="${esc(c)}" aria-label="Odobrať ${esc(cName(c))}">✕</button></span>`).join("");
+const P=o=>st.stay&&o.package?o.package.total:o.price;
+const trav=()=>D.travelers||2;
+const stars=r=>`<b>${(+r).toFixed(1)}</b>/5`;
+function hotelLine(o){const h=st.stay&&o.hotels&&o.hotels[0];if(!h)return"";return `<span class="hl">${esc(h.name)}, ${(+h.rating).toFixed(1)}/5, ${eur(h.price_per_night)}/noc</span>`}
+function filtered(){
+ const q=st.q.trim().toLowerCase();
+ const r=base().filter(o=>(!st.cont||o.continent===st.cont)&&(!st.trip||o.trip_type===st.trip)&&(!st.countries.length||st.countries.includes(o.country))&&(!st.max||P(o)<=+st.max)&&(!st.month||o.depart.startsWith(st.month))&&(!st.deals||o.is_deal)&&(!st.drop||o.change_eur<0)&&(!q||(o.dest_city+" "+o.country+" "+o.dest).toLowerCase().includes(q)));
+ const k={score:(a,b)=>b.score-a.score||P(a)-P(b),price:(a,b)=>P(a)-P(b),drop:(a,b)=>(a.change_pct??0)-(b.change_pct??0),epk:(a,b)=>(a.eur_per_100km??99)-(b.eur_per_100km??99),date:(a,b)=>a.depart.localeCompare(b.depart)}[st.sort]||(()=>0);
+ return r.sort(k);
+}
+function change(o,asPill){
+ if(o.change_eur==null||Math.abs(o.change_eur)<1)return"";
+ const dn=o.change_eur<0,t=`${dn?"↓ zlacnela o ":"↑ zdražela o "}${eur(Math.abs(o.change_eur))} (${Math.abs(Math.round(o.change_pct))} %)`;
+ return asPill?`<span class="pill ${dn?"down":"up"}">${t}</span>`:`<span class="${dn?"dn-c":"up-c"}">${t}</span>`;
+}
+const advPill=o=>o.advice?`<span class="pill ${esc(o.advice.action)}">${esc(o.advice.label)}</span>`:"";
+const trip=o=>o.ret?`${fd(o.depart)} – ${fd(o.ret)}`:fd(o.depart);
+function buyMenu(o,down){
+ const ls=o.links&&o.links.length?o.links:[{name:"Rezervovať",url:o.link}];
+ return `<details class="buy"><summary>Kúpiť</summary><div class="menu${down?" dn":""}">${ls.map((l,i)=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.name)}${i===0&&ls.length>1?"<small>tu agent cenu našiel</small>":""}</a>`).join("")}</div></details>`;
+}
+
+function renderHero(){
+ const g=group(),b=base(),deals=b.filter(o=>o.is_deal),drops=b.filter(o=>o.change_eur<0);
+ const best=b.slice().sort((a,c)=>P(a)-P(c))[0];
+ $("hfrom").textContent=fromTxt(g);
+ $("hsub").textContent=best?`Najlacnejšie práve teraz: ${best.dest_city} za ${eur(P(best))}${st.stay&&best.package?` (let + hotel pre ${trav()})`:""}. Sledujem ${b.length} trás z letísk ${g.airports.join(", ")}.`:`Z letísk ${g.airports.join(", ")} zatiaľ nemám ceny. Spusti agenta alebo pridaj letisko v nastaveniach.`;
+ const opts=[...D.groups.map((x,i)=>({x,i})),{x:{name:"Všetky",airports:["všetky letiská"]},i:"all"}];
+ $("rail").innerHTML=opts.map(({x,i})=>{const c=D.offers.filter(o=>i==="all"||x.airports.includes(o.origin));const m=c.length?Math.min(...c.map(o=>o.price)):null;return`<button data-g="${i}" aria-pressed="${String(st.g)===String(i)}"><b>${esc(x.name)}</b><small>${esc(x.airports.join(" · "))}</small><i>${m!=null?"od "+eur(m):"–"}</i></button>`}).join("")+`<button class="add" data-add="1">Pridať letisko</button>`;
+ const bd=drops.slice().sort((a,c)=>a.change_pct-c.change_pct)[0];
+ $("stats").innerHTML=`<div><strong>${best?eur(P(best)):"–"}</strong>${best?`${esc(best.dest_city)}, ${esc(fd(best.depart))}`:"zatiaľ bez ponúk"}<br><a href="#rebricek" data-sort="price">Zoradiť od najlacnejších</a></div>
+ <div><strong>${deals.length} výhodných</strong>z ${b.length} sledovaných trás<br><a href="#rebricek" data-deals="1">Zobraziť výhodné</a></div>
+ <div><strong>${drops.length} zlacnelo</strong>${bd?`najviac ${esc(bd.dest_city)}, o ${Math.abs(Math.round(bd.change_pct))} %`:"od posledného merania"}<br><a href="#rebricek" data-sort="drop">Zobraziť zlacnené</a></div>`;
+ const t=new Date(D.generated_at);
+ $("upd").textContent=isNaN(t)?"":"Aktualizované "+t.toLocaleString("sk-SK",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+ $("fstats").textContent=Object.entries(D.stats||{}).map(([k,v])=>`${SRC[k]||k}: ${v}`).join(", ");
+}
+function renderConts(){
+ const b=base(),cs={};for(const o of b)(cs[o.continent]??=[]).push(P(o));
+ $("conts").innerHTML=`<button class="chip" data-c="" aria-pressed="${!st.cont}">Celý svet<em>${b.length}</em></button>`+["EU","AF","AS","NA","SA","OC","??"].filter(c=>cs[c]).map(c=>`<button class="chip" data-c="${c}" aria-pressed="${st.cont===c}">${CN[c]}<em>od ${eur(Math.min(...cs[c]))}</em></button>`).join("");
+}
+function renderCards(){
+ const g=group();$("ctitle").textContent=(st.cont?CN[st.cont]+" ":"Najlepšie ponuky ")+fromTxt(g);
+ const seen=new Set(),top=[];
+ for(const o of base().filter(o=>!st.cont||o.continent===st.cont).sort((a,b)=>b.score-a.score||P(a)-P(b))){if(seen.has(o.dest))continue;seen.add(o.dest);top.push(o);if(top.length===4)break}
+ $("cards").innerHTML=top.length?top.map((o,k)=>`<article class="card">${cardArt(o,k)}${o.img?`<img class="ph" src="${esc(url(o.img))}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="sh"></div><div class="badge">${advPill(o)}${change(o,1)}</div><div class="bd"><h3>${esc(o.dest_city)}</h3><div class="ct">${esc(o.country)}, ${esc(CN[o.continent]||"")} · z ${esc(o.origin)}</div><div class="row"><div><div class="pr">${eur(P(o))}</div>${D.demo?`<span class="fake">UKÁŽKA</span>`:""}<div class="dt">${st.stay&&o.package?`let + hotel pre ${trav()}, `:""}${trip(o)}${o.nights?`, ${o.nights} ${noci(o.nights)}`:", jednosmerne"}</div></div>${buyMenu(o)}</div>${hotelLine(o)}</div></article>`).join(""):`<p class="empty">Pre tento výber zatiaľ nemám ponuky. Skús iný kontinent alebo inú skupinu letísk.</p>`;
+}
+function item(o,i){
+ const info=[SRC[o.source]||o.source,o.stops?o.stops+"× prestup":"priamy",o.trip_type==="return"?`${o.nights} ${noci(o.nights)}`:"jednosmerne"].map(esc).join(", ");
+ return `<li class="it" data-i="${i}"><span class="no">${i+1}</span>
+ <div class="ds"><b>${esc(o.dest_city)}</b><span>${esc(o.country)}, ${esc(CN[o.continent]||"")} · z ${esc(o.origin_city)} (${esc(o.origin)})</span>${D.demo?`<span class="fake" style="align-self:flex-start">UKÁŽKA, nie skutočná cena</span>`:""}${hotelLine(o)}</div>
+ <div class="wh">${trip(o)}<br><span>${info}</span></div>
+ <div class="ad">${advPill(o)}<div>${esc(o.advice?.reason||"")}</div></div>
+ <div class="pc"><b>${eur(P(o))}</b>${st.stay&&o.package?`<span class="up-c">let + hotel pre ${trav()}</span>`:(change(o)||(o.median?`<span class="up-c">bežne ${eur(o.median)}</span>`:""))}</div>
+ <div class="act">${buyMenu(o,i<2)}<button class="more" aria-expanded="false">Detaily</button></div></li>`;
+}
+function spark(o){
+ const pts=(o.history||[]).concat([["dnes",o.price]]);
+ if(pts.length<2)return`<p style="color:var(--mute);margin:0">Históriu cien začnem zbierať pri ďalších behoch agenta.</p>`;
+ const ps=pts.map(p=>p[1]),mn=Math.min(...ps),mx=Math.max(...ps),W=300,H=80,sx=W/(pts.length-1),y=p=>H-8-(mx===mn?.5:(p-mn)/(mx-mn))*(H-20);
+ const d=pts.map((p,i)=>`${i?"L":"M"}${(i*sx).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" ");
+ return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Vývoj ceny"><path d="${d} L${W} ${H} L0 ${H}Z" fill="rgba(95,212,196,.12)"/><path d="${d}" fill="none" stroke="#5fd4c4" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)"><span>${esc(fd(pts[0][0]))}</span><span>min ${eur(mn)}, max ${eur(mx)}</span><span>dnes ${eur(o.price)}</span></div>`;
+}
+function research(r){
+ if(!r)return"";
+ const L=(a,c)=>a&&a.length?`<ul class="${c}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+ const who=r.source==="ai"?"Prieskum recenzií na webe":r.source==="demo"?"Ukážkový prieskum":"Rýchly prehľad z dát";
+ return `<div class="rs"><h6><span>${who}</span>${r.score?`<span>${esc(r.score)}/10</span>`:""}</h6><p>${esc(r.summary||"")}</p>${L(r.pros,"pro")}${L(r.cons,"con")}
+ ${(r.red_flags||[]).length?`<p class="flag">Pozor: ${r.red_flags.map(esc).join("; ")}</p>`:""}
+ ${r.airport_transfer?`<p>Z letiska: ${esc(r.airport_transfer)}</p>`:""}${r.tip?`<p>Tip: ${esc(r.tip)}</p>`:""}
+ ${(r.sources||[]).length?`<div class="src">${r.sources.map(s=>`<a href="${esc(url(s.url))}" target="_blank" rel="noopener">${esc(s.title||"zdroj")}</a>`).join("")}</div>`:""}</div>`;
+}
+function hotelsBlock(o){
+ if(!o.hotels||!o.hotels.length){
+  return (o.hotel_links||[]).length?`<div class="pkg"><span>Ubytovanie: agent zatiaľ nemá ceny hotelov pre tento termín.</span><span class="blinks" style="margin:0">${o.hotel_links.map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join("")}</span></div>`:"";
+ }
+ const pk=o.package;
+ const cards=o.hotels.map((h,i)=>`<div class="hot${i?"":" best"}"><span class="lb">${esc(h.label||"")}</span><h5>${esc(h.name)}</h5>
+ <span class="rt">${stars(h.rating)} z ${(+h.reviews).toLocaleString("sk-SK")} recenzií${h.location_rating?`, poloha ${(+h.location_rating).toFixed(1)}`:""}${h.stars?`, ${esc(h.stars)}*`:""}</span>
+ <span class="hp">${eur(h.price_per_night)} <small>za noc, spolu ${eur(h.price_total)}</small></span>
+ <span>${h.is_deal?'<span class="pill buy">Výhodná cena</span> ':""}${h.change_pct?`<span class="pill ${h.change_pct<0?"down":"up"}">${h.change_pct<0?"↓ zlacnel o ":"↑ zdražel o "}${Math.abs(h.change_pct)} %</span>`:""}${h.vs_median_pct!=null?` <span class="sc" style="font-size:13px;color:var(--mute)">${h.vs_median_pct===0?"bežná cena dobrého hotela v meste":h.vs_median_pct<0?`o ${Math.abs(h.vs_median_pct)} % lacnejší ako bežný dobrý hotel v meste`:`o ${h.vs_median_pct} % drahší ako bežný dobrý hotel v meste`}</span>`:""}</span>
+ ${research(h.research)}
+ <div class="blinks">${(h.links||[]).map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join("")}</div></div>`).join("");
+ return `<div class="hots">${cards}</div>${pk?`<div class="pkg"><span>Let + hotel pre ${pk.travelers}:</span><b>${eur(pk.total)}</b><span>letenky ${eur(pk.flight_total)} + hotel ${eur(pk.hotel_total)}, teda ${eur(pk.per_person)} na osobu</span></div>`:""}`;
+}
+function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);if(!(m>=0))return"pri poslednom behu";if(m<60)return`pred ${m} min`;const h=Math.round(m/60);return h<48?`pred ${h} h`:`pred ${Math.round(h/24)} dňami`}
+function detail(o){
+ const alts=(o.alt_dates||[]).map(a=>`<a href="${esc(url(a.link))}" target="_blank" rel="noopener">${trip(a)}: <b>${eur(a.price)}</b></a>`).join("");
+ const ad=o.advice||{};
+ return `<div class="det">${st.stay?hotelsBlock(o):""}<div><h4>Vývoj ceny</h4>${spark(o)}${o.prev_price?`<p style="margin:8px 0 0">Pri poslednom meraní ${eur(o.prev_price)}${o.median?`, bežne ${eur(o.median)}`:""}. ${change(o)}</p>`:""}</div>
+ <div><h4>Odporúčanie</h4><p style="margin:0">${advPill(o)} ${esc(ad.reason||"")}${ad.window?` Ideálne kupovať ${ad.window[0]} až ${ad.window[1]} dní pred odletom, teraz zostáva ${ad.days_to_departure} dní.`:""}</p>
+ ${(o.reasons||[]).length?`<h4 style="margin-top:12px">Prečo je zaujímavá</h4><p style="margin:0">${o.reasons.map(esc).join(", ")}</p>`:""}
+ ${o.note?`<h4 style="margin-top:12px">Trasa</h4><p style="margin:0">${esc(o.note)}</p>`:""}
+ <h4 style="margin-top:12px">Čo cena znamená</h4><p style="margin:0;color:var(--mute)">${D.demo?"Toto je ukážka, cena je vymyslená.":`Za 1 osobu, len s malou príručnou batožinou. Agent ju zistil ${esc(ago(D.generated_at))}${o.source==="travelpayouts"?" z vyrovnávacej pamäte Aviasales, ktorá môže byť aj 1–2 dni stará":""}. Lacné miesta sa rýchlo míňajú, pred kúpou cenu over cez tlačidlo Kúpiť.`}</p>
+ ${alts?`<h4 style="margin-top:12px">Ďalšie termíny</h4><div class="alts">${alts}</div>`:""}
+ <h4 style="margin-top:12px">Kde kúpiť</h4><div class="blinks">${(o.links||[]).map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join("")}</div></div></div>`;
+}
+function renderFilters(){
+ for(const b of $("fTrip").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.t===st.trip);
+ $("fCtryChips").innerHTML=chipsHtml(st.countries,"rc");
+}
+function renderList(){
+ renderFilters();
+ cur=filtered();
+ $("list").innerHTML=cur.length?cur.slice(0,shown).map(item).join(""):`<li class="empty">Žiadna letenka nespĺňa filtre. Zvýš maximálnu cenu alebo zruš filter kontinentu.</li>`;
+ $("moreBtn").hidden=cur.length<=shown;
+ $("count").textContent=`${Math.min(shown,cur.length)} z ${cur.length} trás`;
+}
+function renderTimeline(){
+ const W=D.booking_windows||{},MAX=300,b=base(),L=p=>100-Math.min(p,MAX)/MAX*100;
+ $("tl").innerHTML=["EU","AF","AS","NA","SA","OC"].filter(c=>W[c]).map(c=>{const[lo,hi]=W[c];const ds=b.filter(o=>o.continent===c&&o.days_to_departure!=null).map(o=>o.days_to_departure).sort((x,y)=>x-y);const med=ds.length?ds[ds.length>>1]:null;
+ return `<div class="tlr"><span>${CN[c]}</span><div class="track"><i style="left:${L(hi)}%;right:${100-L(lo)}%"></i>${med!=null?`<u style="left:calc(${L(med)}% - 1px)" title="Medián tvojich ponúk: ${med} dní pred odletom"></u>`:""}</div><em>${lo}–${hi} dní</em></div>`}).join("");
+}
+function renderNews(){
+ const n=D.news||[];
+ $("news").innerHTML=n.length?n.slice(0,12).map(i=>`<li>${i.error_fare?'<span class="pill down" style="margin-bottom:4px">Chybná cena</span><br>':""}<a href="${esc(url(i.link))}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${esc(i.source)}</span></li>`).join(""):`<li class="empty">Zatiaľ žiadne akcie pre tvoje mestá.</li>`;
+}
+function renderSettings(){
+ $("groups").innerHTML=cfg.origin_groups.map((g,i)=>`<div class="grp"><div class="ghead"><input type="text" value="${esc(g.name)}" data-name="${i}" aria-label="Názov skupiny"><button class="x-btn" data-delg="${i}" aria-label="Zmazať skupinu ${esc(g.name)}">✕</button></div>
+ <div class="aps">${g.airports.map(a=>`<span class="ap">${esc(a)}<button data-dela="${i}:${esc(a)}" aria-label="Odobrať ${esc(a)}">✕</button></span>`).join("")}<input type="text" maxlength="3" placeholder="+ kód" data-adda="${i}" aria-label="Pridať letisko do skupiny ${esc(g.name)}"></div></div>`).join("");
+ $("thr").innerHTML=Object.entries(cfg.thresholds).filter(([k])=>!k.startsWith("_")).map(([k,v])=>`<div class="th"><span>${CN[k]||esc(k)}</span><input type="number" min="0" id="t-${esc(k)}-oneway" value="${+v.oneway}" aria-label="${CN[k]} jednosmerne"><input type="number" min="0" id="t-${esc(k)}-return" value="${+v.return}" aria-label="${CN[k]} spiatočne"></div>`).join("");
+ cfg.destinations=cfg.destinations||{countries:[],mode:"only"};cfg.search=cfg.search||{trip_types:["return"]};
+ $("sCtryChips").innerHTML=chipsHtml(cfg.destinations.countries||[],"sc");
+ $(cfg.destinations.mode==="prefer"?"dPrefer":"dOnly").checked=true;
+ $("sReturn").checked=!(cfg.search.trip_types||[]).includes("oneway");
+ $("sHotels").checked=(cfg.hotels||{}).enabled!==false;
+ const hc=cfg.hotels||{};$("hTrav").value=hc.travelers||D.travelers||2;$("hRat").value=hc.min_rating||4.2;$("hRev").value=hc.min_reviews??150;
+ $("ghRepo").value=store.get("repo","");$("ghTok").value=store.get("tok","");
+}
+function readSettings(){
+ for(const k of Object.keys(cfg.thresholds)){if(k.startsWith("_"))continue;for(const t of["oneway","return"]){const el=$(`t-${k}-${t}`);if(el&&+el.value>0)cfg.thresholds[k][t]=+el.value}}
+ cfg.origin_groups=cfg.origin_groups.filter(g=>g.airports.length&&g.name.trim());
+ cfg.destinations.mode=$("dPrefer").checked?"prefer":"only";
+ cfg.search={trip_types:$("sReturn").checked?["return"]:["oneway","return"]};
+ cfg.hotels=Object.assign(cfg.hotels||{},{enabled:$("sHotels").checked,travelers:+$("hTrav").value||2,min_rating:+$("hRat").value||4.2,min_reviews:+$("hRev").value||0});
+ return cfg;
+}
+const msg=(t,ok)=>{$("ghMsg").textContent=t;$("ghMsg").style.color=ok?"var(--good)":"var(--coral)"};
+async function gh(path,opt={}){
+ const repo=$("ghRepo").value.trim(),tok=$("ghTok").value.trim();
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!tok)throw new Error("zadaj repozitár v tvare meno/názov a token");
+ store.set("repo",repo);store.set("tok",tok);
+ const r=await fetch(`https://api.github.com/repos/${repo}/${path}`,Object.assign({headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"}},opt));
+ if(!r.ok)throw new Error(`GitHub vrátil chybu ${r.status}`);
+ return r.status===204?null:r.json();
+}
+function addAirport(t){
+ const c=t.value.trim().toUpperCase();if(!c)return;
+ if(!/^[A-Z]{3}$/.test(c)){msg("Kód letiska má 3 písmená, napríklad KTW.");return}
+ const i=t.dataset.adda,g=cfg.origin_groups[+i];if(!g.airports.includes(c))g.airports.push(c);
+ renderSettings();msg(`Pridané ${c}. Ulož nastavenia, aby ho agent začal sledovať.`,true);
+ document.querySelector(`[data-adda="${i}"]`)?.focus();
+}
+function all(){store.set("f2",st);shown=40;renderHero();renderConts();renderCards();renderList();renderTimeline()}
+
+function bind(){
+ addEventListener("scroll",()=>$("nav").classList.toggle("solid",scrollY>60),{passive:true});
+ $("rail").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.add){location.hash="#nastavenia";return}st.g=b.dataset.g==="all"?"all":+b.dataset.g;all()});
+ $("stats").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;if(a.dataset.sort){st.sort=a.dataset.sort;$("fSort").value=st.sort;if(st.sort==="drop"){st.drop=true;$("fDrop").setAttribute("aria-pressed","true")}}if(a.dataset.deals){st.deals=true;$("fDeals").setAttribute("aria-pressed","true")}all()});
+ $("conts").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;st.cont=b.dataset.c;all()});
+ const bi=(id,k,ev="input")=>{$(id).value=st[k];$(id).addEventListener(ev,()=>{st[k]=$(id).value;store.set("f2",st);shown=40;renderList()})};
+ const syncStay=()=>{$("fStay").checked=st.stay;$("fStay2").setAttribute("aria-pressed",st.stay)};syncStay();
+ $("fStay").addEventListener("change",()=>{st.stay=$("fStay").checked;syncStay();all()});
+ $("fStay2").addEventListener("click",()=>{st.stay=!st.stay;syncStay();all()});
+ $("fTrip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.trip=b.dataset.t;store.set("f2",st);shown=40;renderList()});
+ const addC=(inp,arr,after)=>{const c=codeFrom(inp.value);if(!c){if(inp.value.trim())inp.setCustomValidity("Neznáma krajina");inp.reportValidity();return}inp.setCustomValidity("");if(!arr.includes(c))arr.push(c);inp.value="";after()};
+ const fAfter=()=>{store.set("f2",st);shown=40;renderList();$("fCtryIn").focus()};
+ $("fCtryIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addC(e.target,st.countries,fAfter)}});
+ $("fCtryIn").addEventListener("change",e=>{if(codeFrom(e.target.value))addC(e.target,st.countries,fAfter)});
+ $("fCtry").addEventListener("click",e=>{const b=e.target.closest("[data-rc]");if(!b)return;st.countries=st.countries.filter(x=>x!==b.dataset.rc);store.set("f2",st);renderList()});
+ const sAfter=()=>{renderSettings();$("sCtryIn").focus()};
+ $("sCtryIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addC(e.target,cfg.destinations.countries,sAfter)}});
+ $("sCtryIn").addEventListener("change",e=>{if(codeFrom(e.target.value))addC(e.target,cfg.destinations.countries,sAfter)});
+ $("sCtry").addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(!b)return;cfg.destinations.countries=cfg.destinations.countries.filter(x=>x!==b.dataset.sc);renderSettings()});
+ bi("fMax","max");bi("fMonth","month","change");bi("fQ","q");bi("fSort","sort","change");
+ for(const[id,k]of[["fDeals","deals"],["fDrop","drop"]]){$(id).setAttribute("aria-pressed",st[k]);$(id).addEventListener("click",()=>{st[k]=!st[k];$(id).setAttribute("aria-pressed",st[k]);store.set("f2",st);shown=40;renderList()})}
+ $("moreBtn").addEventListener("click",()=>{shown+=40;renderList()});
+ $("list").addEventListener("click",e=>{const b=e.target.closest(".more");if(!b)return;const li=b.closest(".it"),ex=li.querySelector(".det");if(ex){ex.remove();b.textContent="Detaily";b.setAttribute("aria-expanded","false");return}li.insertAdjacentHTML("beforeend",detail(cur[+li.dataset.i]));b.textContent="Skryť";b.setAttribute("aria-expanded","true")});
+ document.addEventListener("click",e=>{for(const d of document.querySelectorAll("details.buy[open]"))if(!d.contains(e.target))d.open=false});
+ const G=$("groups");
+ G.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.dataset.delg){cfg.origin_groups.splice(+t.dataset.delg,1);renderSettings()}else if(t.dataset.dela){const[i,a]=t.dataset.dela.split(":");cfg.origin_groups[+i].airports=cfg.origin_groups[+i].airports.filter(x=>x!==a);renderSettings()}});
+ G.addEventListener("input",e=>{const t=e.target;if(t.dataset.name!=null)cfg.origin_groups[+t.dataset.name].name=t.value});
+ G.addEventListener("keydown",e=>{if(e.target.dataset.adda!=null&&e.key==="Enter"){e.preventDefault();addAirport(e.target)}});
+ G.addEventListener("change",e=>{if(e.target.dataset.adda!=null)addAirport(e.target)});
+ $("addGroup").addEventListener("click",()=>{cfg.origin_groups.push({name:"Nová skupina",airports:[]});renderSettings();G.querySelector(`[data-name="${cfg.origin_groups.length-1}"]`).select()});
+ $("copyCfg").addEventListener("click",async()=>{try{const c=readSettings();await navigator.clipboard.writeText(JSON.stringify({origin_groups:c.origin_groups,destinations:c.destinations,search:c.search,thresholds:c.thresholds,hotels:c.hotels},null,2));msg("Skopírované. Nahraď tieto časti v config.json v repozitári.",true)}catch(e){msg("Kopírovanie sa nepodarilo: "+e.message)}});
+ $("saveGh").addEventListener("click",async()=>{try{msg("Ukladám…",true);const f=await gh("contents/config.json");const remote=JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,"")))));const c=readSettings();remote.origin_groups=c.origin_groups;remote.thresholds=c.thresholds;remote.hotels=Object.assign(remote.hotels||{},c.hotels);remote.destinations=c.destinations;remote.search=Object.assign(remote.search||{},c.search);delete remote.origins;await gh("contents/config.json",{method:"PUT",body:JSON.stringify({message:"Nastavenia z webu",content:btoa(unescape(encodeURIComponent(JSON.stringify(remote,null,2)+"\n"))),sha:f.sha})});msg("Nastavenia uložené. Agent ich použije pri najbližšom behu.",true)}catch(e){msg("Uloženie sa nepodarilo: "+e.message)}});
+ $("runGh").addEventListener("click",async()=>{try{await gh("actions/workflows/agent.yml/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});msg("Agent spustený. Nové ceny budú o pár minút.",true)}catch(e){msg("Spustenie sa nepodarilo: "+e.message)}});
+}
+
+async function load(){
+ scene();
+ let data=null;
+ try{const r=await fetch("data/deals.json",{cache:"no-store"});if(r.ok)data=await r.json()}catch(e){}
+ if(!data){try{data=JSON.parse($("embedded").textContent)}catch(e){}}
+ D=data||{offers:[],origins:[],groups:[{name:"Bratislava",airports:["BTS"]}],news:[],thresholds:{},generated_at:""};
+ if(!D.groups)D.groups=(D.origins||[]).map(o=>({name:o.city||o.code,airports:[o.code]}));
+ if(st.g!=="all"&&!D.groups[st.g])st.g=0;
+ cfg=JSON.parse(JSON.stringify(D.config||{}));
+ if(!cfg.origin_groups)cfg.origin_groups=JSON.parse(JSON.stringify(D.groups));
+ if(!cfg.thresholds)cfg.thresholds=JSON.parse(JSON.stringify(D.thresholds||{}));
+ $("demo").hidden=!D.demo;if($("dbar"))$("dbar").hidden=!D.demo;
+ $("ctryList").innerHTML=allCodes().map(c=>`<option value="${esc(cName(c))}">`).join("");
+ $("stayTxt").textContent=`let + výhodný hotel s dobrými recenziami, pre ${trav()} osoby`;
+ all();renderNews();renderSettings();bind();
+}
+load();
+}
+</script>
+</body>
+</html>
