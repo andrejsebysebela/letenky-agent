@@ -38,8 +38,33 @@ def series(hist, key, day=None, n=30):
     return [[d, p] for d, p in sorted(hist.get(key, {}).items()) if d < day][-n:]
 
 
-DEFAULT_WINDOWS = {"EU": [21, 90], "AF": [45, 150], "AS": [60, 200], "NA": [60, 200],
-                   "SA": [75, 240], "OC": [90, 270]}
+# Európa 3–8 týždňov, exotika 2–4 mesiace pred odletom (analýza 1 953 akciových leteniek, 2026)
+DEFAULT_WINDOWS = {"EU": [21, 56], "AF": [60, 120], "AS": [60, 120], "NA": [60, 120],
+                   "SA": [60, 120], "OC": [60, 120]}
+TOO_EARLY = {"EU": 270}  # ostatné kontinenty 365 dní
+CHEAP_MONTHS, PEAK_MONTHS = {4, 5, 9, 10}, {8, 12}
+_SEASONS = None
+
+
+def best_months(country):
+    global _SEASONS
+    if _SEASONS is None:
+        path = os.path.join(os.path.dirname(__file__), "..", "data", "seasons.json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                _SEASONS = json.load(f)
+        except OSError:
+            _SEASONS = {}
+    return _SEASONS.get(country) or []
+
+
+def holiday(d):
+    """Vianoce a Silvester alebo letné prázdniny: ceny vyššie, ponuky sa rýchlo míňajú."""
+    if (d.month == 12 and d.day >= 18) or (d.month == 1 and d.day <= 6):
+        return "Vianoce a Silvester"
+    if d.month in (7, 8):
+        return "letné prázdniny"
+    return None
 
 
 def advice(off, cont, cfg, ser, med):
@@ -69,9 +94,17 @@ def advice(off, cont, cfg, ser, med):
         return out("buy", "Kúpiť hneď", f"Najnižšia cena za posledných {len(prices)} meraní.")
     if med and off.price <= med * 0.8:
         return out("buy", "Kúpiť hneď", f"O {round((1 - off.price / med) * 100)} % pod bežnou cenou {med:.0f} €.")
+    if days > TOO_EARLY.get(cont, 365):
+        start = date.fromisoformat(off.depart) - timedelta(days=hi)
+        return out("wait", "Počkať", f"Príliš skoro, takto dopredu je letenka v priemere o 36 % drahšia. Kupuj {lo}–{hi} dní pred odletom, teda od {start.strftime('%d. %m.')}.",
+                   buy_from=start.isoformat())
+    hol = holiday(date.fromisoformat(off.depart))
+    if hol and (not med or off.price <= med) and (not thr or off.price <= thr):
+        return out("buy", "Kúpiť hneď", f"Odlet cez {hol}: ponuky miznú a lepšia cena väčšinou nepríde. Ber prvú, ktorá ti dáva zmysel.")
     if days < lo:
         return out("buy" if (not med or off.price <= med) else "soon", "Kúpiť čoskoro",
-                   f"Do odletu {days} dní – v tomto období ceny už väčšinou len rastú.")
+                   f"Do odletu {days} dní – v tomto období ceny už väčšinou len rastú"
+                   + (", posledný týždeň v priemere o 59 %." if days <= 7 else "."))
     if days > hi and (not med or off.price >= med * 0.95):
         start = date.fromisoformat(off.depart) - timedelta(days=hi)
         return out("wait", "Počkať", f"Ideálne je kupovať {lo}–{hi} dní pred odletom, teda od {start.strftime('%d. %m.')}.",
@@ -133,6 +166,13 @@ def score_offer(off, cfg, hist):
         tags.add("last-minute")
     if off.ret and d0.weekday() in (3, 4, 5) and 1 <= (off.nights or 0) <= 3:
         tags.add("víkend")
+    bm = best_months(gi["country"])
+    if d0.month in bm:
+        tags.add("ideálna sezóna")
+    if d0.month in CHEAP_MONTHS:
+        tags.add("mimosezóna")
+    if holiday(d0):
+        tags.add("sviatky")
 
     ser = series(hist, off.key)
     prev = ser[-1][1] if ser else None
@@ -143,7 +183,7 @@ def score_offer(off, cfg, hist):
              history=ser, advice=advice(off, cont, cfg, ser, med), links=buy_links(off),
              days_to_departure=(d0 - today()).days,origin_city=geo.info(off.origin)["city"], dest_city=gi["city"], country=gi["country"],
              continent=cont, distance_km=dist, eur_per_100km=epk, median=med, history_n=n,
-             drop_pct=drop, score=score, reasons=reasons, tags=sorted(tags),
+             drop_pct=drop, score=score, reasons=reasons, tags=sorted(tags), best_months=bm,
              is_deal=score >= rules["min_score_to_notify"])
     # prudký pokles oproti poslednému meraniu = tiež zaujímavé
     drop_last = rules.get("drop_vs_last_pct", 20)

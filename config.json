@@ -166,30 +166,30 @@
     "site_url": ""
   },
   "booking_windows": {
-    "_comment": "Ideálne okno nákupu: koľko dní pred odletom (od, do)",
+    "_comment": "Ideálne okno nákupu v dňoch pred odletom: Európa 3–8 týždňov, exotika 2–4 mesiace",
     "EU": [
       21,
-      90
+      56
     ],
     "AF": [
-      45,
-      150
+      60,
+      120
     ],
     "AS": [
       60,
-      200
+      120
     ],
     "NA": [
       60,
-      200
+      120
     ],
     "SA": [
-      75,
-      240
+      60,
+      120
     ],
     "OC": [
-      90,
-      270
+      60,
+      120
     ]
   },
   "hotels": {

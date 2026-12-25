@@ -116,6 +116,25 @@ class Advice(unittest.TestCase):
         self.assertEqual(d["advice"]["action"], "wait")
         self.assertIn("buy_from", d["advice"])
 
+    def test_holiday_and_season_rules(self):
+        from datetime import date
+        self.assertEqual(D.holiday(date(2027, 12, 24)), "Vianoce a Silvester")
+        self.assertEqual(D.holiday(date(2027, 8, 10)), "letné prázdniny")
+        self.assertIsNone(D.holiday(date(2027, 5, 10)))
+        self.assertIn(5, D.best_months("ES"))
+        # letný odlet v okne, cena pod hranicou -> kúpiť hneď, nečakať
+        n = next(i for i in range(30, 260) if (today() + timedelta(days=i)).month == 7)
+        d = D.score_offer(Offer("ryanair", "BTS", "BCN", day(n), 30, "return", ret=day(n + 7)), CFG, {})
+        self.assertEqual(d["advice"]["action"], "buy")
+        self.assertIn("prázdniny", d["advice"]["reason"])
+        self.assertIn("ideálna sezóna", d["tags"])
+        self.assertIn("sviatky", d["tags"])
+
+    def test_europe_too_early(self):
+        d = D.score_offer(Offer("ryanair", "BTS", "BCN", day(300), 80, "return", ret=day(307)), CFG, {})
+        self.assertEqual(d["advice"]["action"], "wait")
+        self.assertIn("36 %", d["advice"]["reason"])
+
     def test_buy_at_historic_low_and_change(self):
         hist = {"BTS-BGY-oneway": {(today() - timedelta(days=i)).isoformat(): 60 - i for i in range(1, 8)}}
         d = D.score_offer(Offer("ryanair", "BTS", "BGY", day(40), 35), CFG, hist)

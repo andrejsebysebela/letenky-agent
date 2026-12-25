@@ -162,6 +162,13 @@ select,input[type=number],input[type=text],input[type=password],input[type=month
 .dbar{position:sticky;top:0;z-index:60;background:#f3c58f;color:#1a1208;text-align:center;font-size:15px;font-weight:600;padding:9px 16px;line-height:1.35}
 .dbar small{font-weight:400;display:block}
 .it .ds .fake,.fake{display:inline-block;max-width:100%;white-space:normal;text-align:center;line-height:1.25;background:#f3c58f;color:#1a1208;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;letter-spacing:.02em;margin-top:4px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
+.rules div{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
+.rules b{display:block;font-size:22px;color:#fff;margin-bottom:4px}
+.rules span{font-size:14px;color:#c8d8d6;line-height:1.4}
+.chk{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.chk li{padding-left:22px;position:relative;margin:3px 0}
+.chk li::before{content:"☐";position:absolute;left:0;color:var(--teal)}
 .demo{background:rgba(243,197,143,.12);border:1px solid rgba(243,197,143,.4);border-radius:10px;padding:10px 14px;font-size:15px;margin-top:16px}
 .when{position:relative;overflow:hidden;isolation:isolate}
 .when>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
@@ -266,6 +273,17 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
     <div><span><span class="pill wait">Počkať</span></span><span>Je ešte priskoro. Uvidíš dátum, odkedy sa oplatí kupovať.</span></div>
     <div><span><span class="pill watch">Sledovať</span></span><span>Cena je nad priemerom alebo práve klesá. Agent sa ozve, keď zlacnie.</span></div>
    </div>
+   <h3 style="margin-top:26px;color:#fff">Pravidlá, podľa ktorých agent radí</h3>
+   <p style="margin:4px 0 0;color:#c8d8d6;font-size:14px">Z analýzy 1 953 akciových leteniek za 15 mesiacov.</p>
+   <div class="rules">
+    <div><b>3–8 týždňov</b><span>pred odletom kupuj Európu. Sledovať začni 2–3 mesiace vopred, nikdy nie viac ako 9 mesiacov.</span></div>
+    <div><b>2–4 mesiace</b><span>pred odletom kupuj exotiku, Áziu a USA. Sledovať začni 4–6 mesiacov vopred.</span></div>
+    <div><b>+59 %</b><span>stojí letenka v poslednom týždni pred odletom. Akcia na poslednú chvíľu je výnimka.</span></div>
+    <div><b>+36 %</b><span>zaplatíš, keď kupuješ 7,5–10 mesiacov vopred. Skôr neznamená lacnejšie.</span></div>
+    <div><b>Sviatky</b><span>Na Vianoce je letenka o 85 % drahšia. Pri Vianociach a lete ber prvú cenu, ktorá dáva zmysel, lepšia väčšinou nepríde.</span></div>
+    <div><b>Apríl, máj, september, október</b><span>sú najlacnejšie mesiace odletu. Najdrahšie sú december a august. V lete kupuj zimu, v zime leto.</span></div>
+    <div><b>Mýty</b><span>Na dni nákupu skoro nezáleží (asi 3 %) a anonymné okno cenu neznižuje. Ušetríš na dni odletu, streda býva lacnejšia ako piatok.</span></div>
+   </div>
   </div>
   <div class="tl">
    <h3>Ideálne okno nákupu</h3>
@@ -284,7 +302,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
   <div><h3>Kamkoľvek</h3><p>Agent sa pýta na najlacnejší let do každej destinácie naraz a prehľadá celé mesiace, nie jeden deň.</p></div>
   <div><h3>Okolité letiská</h3><p>Medzi Bratislavou, Viedňou a Prahou býva rozdiel aj stovky eur. Skupiny letísk prepneš hore.</p></div>
   <div><h3>Cez prestupné letisko</h3><p>Lacný let do Milána či Londýna a diaľkový let odtiaľ. Sú to samostatné letenky, nechaj si rezervu aspoň 5 hodín.</p></div>
-  <div><h3>Utorok a streda</h3><p>Odlety uprostred týždňa bývajú lacnejšie. Pri každej ponuke nájdeš ďalšie termíny.</p></div>
+  <div><h3>Streda namiesto piatku</h3><p>Na dni nákupu skoro nezáleží, na dni odletu áno: streda býva lacnejšia ako piatok. Pri každej ponuke nájdeš ďalšie termíny.</p></div>
   <div><h3>Batožina</h3><p>Pri nízkonákladovkách pripočítaj 20 až 60 € za kufor a miestenku, keď porovnávaš s klasickou aerolinkou.</p></div>
   <div><h3>Ako vyberám hotely</h3><p>Hodnotenie aspoň 4,2 z 5 a minimálne 150 recenzií. Potom porovnám cenu s ostatnými dobrými hotelmi v meste a pri najlepšom si prečítam čerstvé recenzie na webe.</p></div>
  </div>
@@ -476,6 +494,7 @@ function hotelsBlock(o){
  <div class="blinks">${(h.links||[]).map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join("")}</div></div>`).join("");
  return `<div class="hots">${cards}</div>${pk?`<div class="pkg"><span>Let + hotel pre ${pk.travelers}:</span><b>${eur(pk.total)}</b><span>letenky ${eur(pk.flight_total)} + hotel ${eur(pk.hotel_total)}, teda ${eur(pk.per_person)} na osobu</span></div>`:""}`;
 }
+const MES=["január","február","marec","apríl","máj","jún","júl","august","september","október","november","december"];
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);if(!(m>=0))return"pri poslednom behu";if(m<60)return`pred ${m} min`;const h=Math.round(m/60);return h<48?`pred ${h} h`:`pred ${Math.round(h/24)} dňami`}
 function detail(o){
  const alts=(o.alt_dates||[]).map(a=>`<a href="${esc(url(a.link))}" target="_blank" rel="noopener">${trip(a)}: <b>${eur(a.price)}</b></a>`).join("");
@@ -484,6 +503,8 @@ function detail(o){
  <div><h4>Odporúčanie</h4><p style="margin:0">${advPill(o)} ${esc(ad.reason||"")}${ad.window?` Ideálne kupovať ${ad.window[0]} až ${ad.window[1]} dní pred odletom, teraz zostáva ${ad.days_to_departure} dní.`:""}</p>
  ${(o.reasons||[]).length?`<h4 style="margin-top:12px">Prečo je zaujímavá</h4><p style="margin:0">${o.reasons.map(esc).join(", ")}</p>`:""}
  ${o.note?`<h4 style="margin-top:12px">Trasa</h4><p style="margin:0">${esc(o.note)}</p>`:""}
+ ${(o.best_months||[]).length?`<h4 style="margin-top:12px">Kedy sem letieť</h4><p style="margin:0">${(o.best_months.length===12?"Celý rok":(t=>t[0].toUpperCase()+t.slice(1))(o.best_months.map(m=>MES[m-1]).join(", ")))}. ${o.best_months.includes(+o.depart.slice(5,7))?"Tvoj termín je v ideálnej sezóne.":"Tvoj termín je mimo hlavnej sezóny, over si počasie."}</p>`:""}
+ <h4 style="margin-top:12px">Pred kúpou skontroluj</h4><ul class="chk"><li>Batožina: je v cene, alebo vieš, koľko stojí navyše?</li><li>Prestupy: prestup cez noc znamená nocľah navyše.</li><li>Dostaneš sa na letisko a späť, aj keď pristávaš v noci?</li><li>Iné letisko: rozdiel býva väčší ako posun odletu o pár dní.</li><li>Ubytovanie v tom termíne: pri chybnej cene ho rieš až po potvrdení letenky.</li></ul>
  <h4 style="margin-top:12px">Čo cena znamená</h4><p style="margin:0;color:var(--mute)">${D.demo?"Toto je ukážka, cena je vymyslená.":`Za 1 osobu, len s malou príručnou batožinou. Agent ju zistil ${esc(ago(D.generated_at))}${o.source==="travelpayouts"?" z vyrovnávacej pamäte Aviasales, ktorá môže byť aj 1–2 dni stará":""}. Lacné miesta sa rýchlo míňajú, pred kúpou cenu over cez tlačidlo Kúpiť.`}</p>
  ${alts?`<h4 style="margin-top:12px">Ďalšie termíny</h4><div class="alts">${alts}</div>`:""}
  <h4 style="margin-top:12px">Kde kúpiť</h4><div class="blinks">${(o.links||[]).map(l=>`<a href="${esc(url(l.url))}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join("")}</div></div></div>`;

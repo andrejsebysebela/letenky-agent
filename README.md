@@ -44,6 +44,15 @@ Beží zadarmo na GitHube (GitHub Actions + GitHub Pages), nepotrebuje server.
   *Sledovať* (cena nad priemerom alebo klesá). Ideálne okná sú v `booking_windows`
   (napr. Európa 21–90 dní, Ázia 60–200 dní pred odletom).
 
+## Pravidlá „kedy kúpiť“
+
+Podľa analýzy 1 953 akciových leteniek (2026) agent radí takto:
+* **Európa** kupuj 3–8 týždňov pred odletom, **exotika** (Ázia, Amerika, Afrika, Oceánia) 2–4 mesiace.
+* Viac ako 9 mesiacov (Európa) alebo 12 mesiacov (exotika) vopred = „Počkať“, vtedy je letenka v priemere o 36 % drahšia.
+* **Vianoce/Silvester a leto:** dobrá cena = „Kúpiť hneď“, lepšia väčšinou nepríde.
+* Štítky `ideálna sezóna` (podľa krajiny, `data/seasons.json`), `mimosezóna` (apríl, máj, september, október) a `sviatky`.
+* V detaile ponuky na webe je sezóna destinácie a kontrolný zoznam pred kúpou.
+
 ## Ubytovanie: hotelový agent a prieskum recenzií
 
 Na webe zapni prepínač **S ubytovaním**. Rebríček potom ukáže len balíky *let + hotel*
